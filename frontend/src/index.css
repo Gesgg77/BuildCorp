@@ -1,0 +1,4 @@
+@import "tailwindcss";
+:root { font-family: system-ui, sans-serif; color: #172033; background: #f1f5f9; }
+button { cursor: pointer; }
+button:disabled { cursor: wait; }

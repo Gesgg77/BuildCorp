@@ -1,0 +1,8 @@
+server {
+    listen 80;
+    server_name frontend.example.com;
+    root /srv/buildcorp-eva3/frontend/dist;
+    index index.html;
+    location / { try_files $uri $uri/ /index.html; }
+}
+# Configure HTTPS with Certbot before using the HTTPS frontend.

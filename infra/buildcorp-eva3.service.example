@@ -1,0 +1,10 @@
+[Unit]
+Description=BuildCorp EVA3 Django
+After=network-online.target
+[Service]
+User=ubuntu
+WorkingDirectory=/srv/buildcorp-eva3
+ExecStart=/srv/buildcorp-eva3/.venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8001 config.wsgi:application
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target
