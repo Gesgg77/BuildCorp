@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Herramienta, Contratista, Prestamo
+from .models import Herramienta, Contratista, Prestamo, Categoria
 
 @admin.register(Herramienta)
 class HerramientaAdmin(admin.ModelAdmin):
@@ -32,3 +32,5 @@ class PrestamoAdmin(admin.ModelAdmin):
     )
 
 
+
+admin.site.register(Categoria)

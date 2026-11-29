@@ -1,67 +1,67 @@
-import { useState } from 'react'
-
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8000/api' : '/api')).replace(/\/+$/, '')
-const estados = { disponible: 'Disponible', en_uso: 'En uso', baja: 'Dado de baja' }
-const colores = { disponible: 'bg-emerald-100 text-emerald-900', en_uso: 'bg-amber-100 text-amber-900', baja: 'bg-slate-200 text-slate-700' }
-
-export default function App() {
-  const [herramientas, setHerramientas] = useState([])
-  const [cargando, setCargando] = useState(false)
-  const [error, setError] = useState('')
-  const [cargado, setCargado] = useState(false)
-  const [busqueda, setBusqueda] = useState('')
-
-  async function cargaHerramientas() {
-    setCargando(true)
-    setError('')
-    try {
-      const respuesta = await fetch(API_BASE + '/herramientas/', { headers: { Accept: 'application/json' } })
-      if (!respuesta.ok) throw new Error('HTTP ' + respuesta.status)
-      const datos = await respuesta.json()
-      if (!Array.isArray(datos)) throw new Error('Formato de respuesta inesperado')
-      setHerramientas(datos)
-      setCargado(true)
-    } catch (e) {
-      setError('No se pudo cargar el inventario. ' + e.message)
-    } finally {
-      setCargando(false)
-    }
-  }
-
-  const consulta = busqueda.trim().toLowerCase()
-  const filtradas = herramientas.filter(dato => [dato.codigo, dato.nombre, dato.estado].some(valor => String(valor).toLowerCase().includes(consulta)))
-
-  return (
-    <div className="min-h-screen">
-      <header className="bg-slate-950 text-white">
-        <div className="mx-auto max-w-6xl px-5 py-7 flex items-center justify-between gap-4">
-          <div><p className="text-xs font-semibold uppercase tracking-widest text-amber-400">Gestión de activos</p><h1 className="text-3xl font-bold">BuildCorp</h1><p className="mt-1 text-sm text-slate-300">Sistema de gestión de herramientas</p></div>
-          <span className="rounded-full border border-slate-700 px-3 py-1 text-xs">Inventario</span>
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-5 py-8">
-        <section className="grid gap-4 sm:grid-cols-3" aria-label="Resumen del inventario">
-          {[['Total registrado', herramientas.length], ['Disponibles', herramientas.filter(h => h.estado === 'disponible').length], ['En uso', herramientas.filter(h => h.estado === 'en_uso').length]].map(([nombre, valor]) => <article key={nombre} className="rounded-xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-600">{nombre}</p><p className="mt-2 text-3xl font-bold">{cargado ? valor : '—'}</p></article>)}
-        </section>
-        <section className="mt-7 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 p-5">
-            <div><h2 className="text-xl font-semibold">Herramientas</h2><p className="text-sm text-slate-500">Catálogo de solo lectura</p></div>
-            <button type="button" onClick={cargaHerramientas} disabled={cargando} className="rounded-lg bg-amber-400 px-4 py-2.5 font-semibold text-slate-950 hover:bg-amber-300 disabled:opacity-60">{cargando ? 'Cargando…' : 'Cargar herramientas'}</button>
-          </div>
-          <div className="p-5"><label htmlFor="busqueda" className="mb-1 block text-sm font-medium">Buscar herramientas</label><input id="busqueda" value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Código, nombre o estado" className="w-full rounded-lg border border-slate-300 px-3 py-2 sm:max-w-sm"/></div>
-          {error && <p role="alert" className="mx-5 mb-4 rounded-lg bg-red-50 p-3 text-red-800">{error}</p>}
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-100 text-slate-700"><tr><th scope="col" className="px-5 py-3">Código</th><th scope="col" className="px-5 py-3">Nombre</th><th scope="col" className="px-5 py-3">Estado</th></tr></thead>
-              <tbody className="divide-y divide-slate-100">
-                {filtradas.map(dato => <tr key={dato.codigo} className="hover:bg-slate-50"><td className="px-5 py-4 font-mono">{dato.codigo}</td><td className="px-5 py-4 font-medium">{dato.nombre}</td><td className="px-5 py-4"><span className={'inline-block rounded-full px-2.5 py-1 text-xs font-semibold ' + (colores[dato.estado] || 'bg-slate-100')}>{estados[dato.estado] || dato.estado}</span></td></tr>)}
-                {filtradas.length === 0 && <tr><td colSpan={3} className="px-5 py-8 text-center text-slate-500">{cargando ? 'Consultando la API…' : !cargado ? 'Presiona Cargar herramientas para consultar el inventario.' : 'No hay herramientas que coincidan.'}</td></tr>}
-              </tbody>
-            </table>
-          </div>
-          <footer className="border-t border-slate-200 px-5 py-3 text-sm text-slate-600" aria-live="polite">{cargado ? filtradas.length + ' de ' + herramientas.length + ' registros' : 'Sin datos cargados'}</footer>
-        </section>
-      </main>
-    </div>
-  )
+import {useState} from 'react'
+const base=(import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV?'http://127.0.0.1:8000/api':'/api')).replace(/\/+$/,'')
+const schemas={
+ categorias:[['nombre','Nombre','text'],['descripcion','Descripción','text']],
+ herramientas:[['codigo','Código','text'],['nombre','Nombre','text'],['estado','Estado','estado'],['categoria','Categoría','categorias']],
+ contratistas:[['nombre','Nombre','text'],['rut','RUT','text']],
+ prestamos:[['herramienta','Herramienta','herramientas'],['contratista','Contratista','contratistas'],['fecha_entrega','Entrega','date'],['fecha_limite','Límite','date'],['fecha_devolucion','Devolución','date']]
+}
+const labels={categorias:'Categorías',herramientas:'Herramientas',contratistas:'Contratistas',prestamos:'Préstamos'}
+const inputStyle='w-full rounded-lg border border-slate-300 px-3 py-2'
+const buttonStyle='rounded-lg bg-slate-900 text-white px-4 py-2 disabled:opacity-50'
+const emptyForm=(resource)=>Object.fromEntries(schemas[resource].map(([k])=>[k,k==='estado'?'disponible':'']))
+export default function App(){
+ const [token,setToken]=useState('')
+ const [username,setUsername]=useState('')
+ const [password,setPassword]=useState('')
+ const [resource,setResource]=useState('herramientas')
+ const [rows,setRows]=useState([])
+ const [options,setOptions]=useState({})
+ const [form,setForm]=useState(emptyForm('herramientas'))
+ const [editing,setEditing]=useState(null)
+ const [error,setError]=useState('')
+ const [notice,setNotice]=useState('')
+ const [busy,setBusy]=useState(false)
+ async function api(path,method='GET',body,auth=token){
+   const response=await fetch(base+'/'+path,{method,headers:{Accept:'application/json',...(body!==undefined?{'Content-Type':'application/json'}:{}),...(auth?{Authorization:'Bearer '+auth}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})})
+   if(response.status===204)return null
+   const data=await response.json().catch(()=>({detail:'Respuesta no válida del servidor'}))
+   if(!response.ok)throw new Error(response.status+' '+(typeof data.detail==='string'?data.detail:JSON.stringify(data)))
+   return data
+ }
+ async function perform(fn){setBusy(true);setError('');setNotice('');try{await fn()}catch(e){setError(e.message)}finally{setBusy(false)}}
+ async function load(name,auth=token){
+   const data=await api(name+'/','GET',undefined,auth)
+   setRows(data)
+   const related=[...new Set(schemas[name].map(f=>f[2]).filter(t=>t in schemas))]
+   const pairs=await Promise.all(related.map(async t=>[t,await api(t+'/','GET',undefined,auth).catch(()=>[])]))
+   setOptions(Object.fromEntries(pairs))
+ }
+ function select(name){setResource(name);setEditing(null);setForm(emptyForm(name));setRows([]);setOptions({});perform(()=>load(name))}
+ function reset(){setEditing(null);setForm(emptyForm(resource))}
+ function logout(){setToken('');setUsername('');setPassword('');setRows([]);setOptions({});reset();setError('');setNotice('')}
+ async function login(e){e.preventDefault();await perform(async()=>{const data=await api('token/','POST',{username,password},'');setToken(data.access);setPassword('');await load(resource,data.access)})}
+ async function save(e){e.preventDefault();await perform(async()=>{
+   const payload={...form}
+   for(const [key,,type] of schemas[resource]){
+     if(type in schemas)payload[key]=payload[key]===''?null:Number(payload[key])
+     if(key==='fecha_devolucion'&&payload[key]==='')payload[key]=null
+   }
+   await api(resource+'/'+(editing!==null?editing+'/':''),editing!==null?'PATCH':'POST',payload)
+   reset();setNotice('Registro guardado en la base de datos.');await load(resource)
+ })}
+ function edit(row){setEditing(row.id);setForm(Object.fromEntries(schemas[resource].map(([k])=>[k,row[k]??''])));setError('');setNotice('')}
+ function remove(row){if(!window.confirm('¿Eliminar este registro?'))return;perform(async()=>{await api(resource+'/'+row.id+'/','DELETE');reset();setNotice('Registro eliminado.');await load(resource)})}
+ function display(row,key,type){const value=row[key];if(value===null||value==='')return '—';if(type in schemas){const found=(options[type]||[]).find(x=>x.id===value);return found?found.nombre||found.codigo:value}return value}
+ return <div className="min-h-screen"><header className="bg-slate-950 text-white p-6"><div className="max-w-6xl mx-auto flex justify-between items-center"><div><p className="text-amber-400 uppercase tracking-widest text-xs">Gestión de activos</p><h1 className="text-3xl font-bold">BuildCorp</h1></div>{token&&<button disabled={busy} onClick={logout} className="border rounded px-3 py-2">Cerrar sesión</button>}</div></header>
+ <main className="max-w-6xl mx-auto p-5">
+ {error&&<p role="alert" className="bg-red-100 text-red-900 rounded p-3 mb-4 break-words">{error}</p>}
+ {notice&&<p role="status" className="bg-emerald-100 text-emerald-900 rounded p-3 mb-4">{notice}</p>}
+ {!token?<form onSubmit={login} className="bg-white rounded-xl p-6 shadow-sm max-w-md mx-auto mt-8 space-y-4"><h2 className="text-xl font-bold">Iniciar sesión</h2><label className="block">Usuario<input required autoComplete="username" className={inputStyle} value={username} onChange={e=>setUsername(e.target.value)}/></label><label className="block">Contraseña<input required type="password" autoComplete="current-password" className={inputStyle} value={password} onChange={e=>setPassword(e.target.value)}/></label><button disabled={busy} className={buttonStyle}>{busy?'Conectando…':'Ingresar'}</button></form>:<>
+ <nav className="flex flex-wrap gap-2 mb-5">{Object.keys(schemas).map(name=><button disabled={busy} key={name} onClick={()=>select(name)} className={'rounded-lg px-4 py-2 '+(name===resource?'bg-amber-400 font-semibold':'bg-white border')}>{labels[name]}</button>)}</nav>
+ <section className="bg-white rounded-xl p-5 mb-5 border"><h2 className="text-xl font-bold mb-4">{editing!==null?'Editar':'Registrar'} · {labels[resource]}</h2>
+ <form onSubmit={save} className="grid sm:grid-cols-2 gap-4">{schemas[resource].map(([key,label,type])=><label key={key}>{label}{type==='estado'?<select className={inputStyle} value={form[key]} onChange={e=>setForm({...form,[key]:e.target.value})}><option value="disponible">Disponible</option><option value="en_uso">En uso</option><option value="baja">Dado de baja</option></select>:type in schemas?<select required={key!=='categoria'} className={inputStyle} value={form[key]} onChange={e=>setForm({...form,[key]:e.target.value})}><option value="">Seleccionar</option>{(options[type]||[]).map(o=><option key={o.id} value={o.id}>{o.nombre||o.codigo}</option>)}</select>:<input type={type} required={!['descripcion','fecha_devolucion'].includes(key)} className={inputStyle} value={form[key]} onChange={e=>setForm({...form,[key]:e.target.value})}/>}</label>)}
+ <div className="flex gap-2"><button disabled={busy} className={buttonStyle}>Guardar</button><button type="button" disabled={busy} onClick={reset} className="border rounded px-4 py-2">Cancelar</button></div></form></section>
+ <section className="bg-white rounded-xl border overflow-x-auto"><div className="p-5 flex justify-between"><h2 className="font-bold text-xl">{labels[resource]} ({rows.length})</h2><button disabled={busy} onClick={()=>perform(()=>load(resource))} className="border rounded px-3 py-2">Actualizar</button></div><table className="w-full text-left text-sm"><thead className="bg-slate-100"><tr>{schemas[resource].map(([key,label])=><th scope="col" key={key} className="p-3">{label}</th>)}<th scope="col" className="p-3">Acciones</th></tr></thead><tbody>{rows.map(row=><tr key={row.id} className="border-t">{schemas[resource].map(([key,,type])=><td key={key} className="p-3">{display(row,key,type)}</td>)}<td className="p-3 whitespace-nowrap"><button disabled={busy} onClick={()=>edit(row)} className="mr-3 underline">Editar</button><button disabled={busy} onClick={()=>remove(row)} className="text-red-700 underline">Eliminar</button></td></tr>)}{!rows.length&&<tr><td className="p-6 text-center" colSpan={schemas[resource].length+1}>{busy?'Cargando…':'Sin registros'}</td></tr>}</tbody></table></section></>}
+ </main></div>
 }
